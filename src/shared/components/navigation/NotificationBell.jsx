@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { Bell, CheckCircle, ExternalLink, Inbox } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useNotifications } from '../../context/NotificationContext';
+import { getSafeInternalPath } from '../../utils/url';
 
 export default function NotificationBell() {
   const [isOpen, setIsOpen] = useState(false);
@@ -21,7 +22,8 @@ export default function NotificationBell() {
 
   const handleNotificationClick = async (notif) => {
     if (!notif.isRead) await markAsRead(notif.id);
-    if (notif.targetUrl) navigate(notif.targetUrl);
+    const safePath = getSafeInternalPath(notif.targetUrl);
+    if (safePath) navigate(safePath);
     setIsOpen(false);
   };
 
@@ -83,7 +85,7 @@ export default function NotificationBell() {
                       </span>
                     </div>
                     <p className="mt-0.5 text-xs text-slate-700 dark:text-slate-200">{notif.content}</p>
-                    {notif.targetUrl && (
+                    {getSafeInternalPath(notif.targetUrl) && (
                       <span className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-brand-blue">
                         View <ExternalLink size={11} />
                       </span>

@@ -1,6 +1,9 @@
 import axios from 'axios';
 
 export const TOKEN_KEY = 'internova_token';
+export const UNAUTHORIZED_EVENT = 'internova:unauthorized';
+
+const AUTH_FREE_PATHS = ['/api/auth/login', '/api/auth/register'];
 
 const apiClient = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || '',
@@ -20,6 +23,22 @@ apiClient.interceptors.request.use((config) => {
 
   return config;
 });
+
+apiClient.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const status = error?.response?.status;
+    const requestUrl = error?.config?.url || '';
+    const isAuthEntryRequest = AUTH_FREE_PATHS.some((path) => requestUrl.startsWith(path));
+
+    if (status === 401 && !isAuthEntryRequest && localStorage.getItem(TOKEN_KEY)) {
+      localStorage.removeItem(TOKEN_KEY);
+      window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
+    }
+
+    return Promise.reject(error);
+  }
+);
 
 /**
  * Unwraps arrays serialized by ASP.NET ReferenceHandler.Preserve (`$values`)

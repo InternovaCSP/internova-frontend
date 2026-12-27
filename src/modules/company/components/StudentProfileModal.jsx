@@ -1,7 +1,9 @@
 import { User, GraduationCap, Award, CheckCircle, FileText, Loader2 } from 'lucide-react';
 import Modal from '../../../shared/components/ui/Modal';
+import { getSafeExternalUrl } from '../../../shared/utils/url';
 
 export default function StudentProfileModal({ isOpen, onClose, student, loading }) {
+  const safeResumeUrl = getSafeExternalUrl(student?.resumeUrl);
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Candidate Profile" maxWidth="max-w-lg">
       {loading ? (
@@ -56,9 +58,9 @@ export default function StudentProfileModal({ isOpen, onClose, student, loading 
             </div>
           </div>
 
-          {student.resumeUrl && (
+          {safeResumeUrl && (
             <a
-              href={student.resumeUrl}
+              href={safeResumeUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center justify-center gap-2 rounded-xl bg-slate-900 py-3 text-sm font-semibold text-white transition hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-700"
