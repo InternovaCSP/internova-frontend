@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Calendar, Clock, Video, Loader2, AlertCircle } from 'lucide-react';
 import { studentApi } from '../api';
+import { getSafeExternalUrl } from '../../../shared/utils/url';
 
 export default function UpcomingInterviews() {
   const [interviews, setInterviews] = useState([]);
@@ -75,14 +76,23 @@ export default function UpcomingInterviews() {
                 </div>
               </div>
 
-              <a
-                href={interview.locationOrLink?.startsWith('http') ? interview.locationOrLink : '#'}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-800 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
-              >
-                <Video size={14} /> Join Meeting
-              </a>
+              {(() => {
+                const safeMeetingLink = getSafeExternalUrl(interview.locationOrLink);
+                return safeMeetingLink ? (
+                  <a
+                    href={safeMeetingLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-800 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+                  >
+                    <Video size={14} /> Join Meeting
+                  </a>
+                ) : (
+                  <span className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400">
+                    <Video size={14} /> {interview.locationOrLink || 'Link pending'}
+                  </span>
+                );
+              })()}
             </div>
           ))}
         </div>

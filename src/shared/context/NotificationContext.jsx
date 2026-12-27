@@ -68,8 +68,11 @@ export function NotificationProvider({ children }) {
 
     fetchNotifications();
 
+    const apiBase = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
+    const hubUrl = `${apiBase}/api/hubs/notifications`;
+
     const connection = new HubConnectionBuilder()
-      .withUrl('/api/hubs/notifications', { accessTokenFactory: () => token })
+      .withUrl(hubUrl, { accessTokenFactory: () => token })
       .withAutomaticReconnect()
       .configureLogging(LogLevel.Warning)
       .build();

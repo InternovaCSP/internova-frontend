@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { GraduationCap, FileText, X, Loader2 } from 'lucide-react';
+import { getSafeExternalUrl } from '../../../shared/utils/url';
 
 export default function AcademicProfileTab({
   academicProfile,
@@ -21,6 +22,8 @@ export default function AcademicProfileTab({
       </div>
     );
   }
+
+  const safeResumeUrl = getSafeExternalUrl(academicProfile.resumeUrl);
 
   const handleTagKeyDown = (e) => {
     if (e.key === 'Enter') {
@@ -187,11 +190,11 @@ export default function AcademicProfileTab({
               {resumeFile ? 'Replace Selection' : 'Upload Resume (PDF)'}
             </button>
           ) : (
-            academicProfile.resumeUrl && (
+            safeResumeUrl && (
               <a
-                href={academicProfile.resumeUrl}
+                href={safeResumeUrl}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-brand-violet hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800"
               >
                 View Document

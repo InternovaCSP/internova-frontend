@@ -3,6 +3,7 @@ import { Video, Plus, Loader2, AlertCircle, Users, Clock, ExternalLink } from 'l
 import { studentApi } from '../api';
 import { useToast } from '../../../shared/hooks/useToast';
 import Toast from '../../../shared/components/ui/Toast';
+import { getSafeExternalUrl } from '../../../shared/utils/url';
 
 export default function ActiveRoomsWidget() {
   const [rooms, setRooms] = useState([]);
@@ -109,14 +110,23 @@ export default function ActiveRoomsWidget() {
                 </div>
               </div>
 
-              <a
-                href={room.meetingLink}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-2 text-xs font-semibold text-white transition hover:bg-emerald-600"
-              >
-                Join Room <ExternalLink size={12} />
-              </a>
+              {(() => {
+                const safeMeetingLink = getSafeExternalUrl(room.meetingLink);
+                return safeMeetingLink ? (
+                  <a
+                    href={safeMeetingLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-2 text-xs font-semibold text-white transition hover:bg-emerald-600"
+                  >
+                    Join Room <ExternalLink size={12} />
+                  </a>
+                ) : (
+                  <span className="inline-flex items-center justify-center rounded-lg bg-emerald-100 px-3 py-2 text-xs font-medium text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">
+                    Link unavailable
+                  </span>
+                );
+              })()}
             </div>
           ))}
         </div>

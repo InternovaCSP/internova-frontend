@@ -15,6 +15,7 @@ import {
 import { useNotifications } from '../../../shared/context/NotificationContext';
 import Skeleton from '../../../shared/components/ui/Skeleton';
 import EmptyState from '../../../shared/components/ui/EmptyState';
+import { getSafeInternalPath } from '../../../shared/utils/url';
 
 const FILTERS = ['All', 'Security', 'Social', 'System', 'Application'];
 
@@ -56,7 +57,8 @@ export default function NotificationsPage() {
 
   const handleClick = async (notif) => {
     if (!notif.isRead) await markAsRead(notif.id);
-    if (notif.targetUrl) navigate(notif.targetUrl);
+    const safePath = getSafeInternalPath(notif.targetUrl);
+    if (safePath) navigate(safePath);
   };
 
   return (
@@ -137,7 +139,7 @@ export default function NotificationsPage() {
                         </span>
                       </div>
                       <h3 className="mt-1.5 text-sm font-medium text-slate-900 dark:text-white">{notif.content}</h3>
-                      {notif.targetUrl && (
+                      {getSafeInternalPath(notif.targetUrl) && (
                         <span className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-brand-blue">
                           Go to details <ExternalLink size={12} />
                         </span>

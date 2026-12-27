@@ -6,6 +6,7 @@ import EmptyState from '../../../shared/components/ui/EmptyState';
 import { useToast } from '../../../shared/hooks/useToast';
 import Toast from '../../../shared/components/ui/Toast';
 import { adminApi } from '../api';
+import { getSafeExternalUrl } from '../../../shared/utils/url';
 
 export default function AdminCompaniesPage() {
   const { toast, showToast, clearToast } = useToast();
@@ -248,18 +249,23 @@ export default function AdminCompaniesPage() {
                 <div className="mb-1 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-400">
                   <Globe size={14} /> Website
                 </div>
-                {selectedCompany.websiteUrl || selectedCompany.WebsiteUrl ? (
-                  <a
-                    href={selectedCompany.websiteUrl || selectedCompany.WebsiteUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-sm font-semibold text-blue-600 hover:underline"
-                  >
-                    {(selectedCompany.websiteUrl || selectedCompany.WebsiteUrl).replace(/^https?:\/\//, '')}
-                  </a>
-                ) : (
-                  <span className="text-sm text-slate-500">N/A</span>
-                )}
+                {(() => {
+                  const rawWebsite = selectedCompany.websiteUrl || selectedCompany.WebsiteUrl;
+                  const safeWebsite = getSafeExternalUrl(rawWebsite);
+                  if (safeWebsite) {
+                    return (
+                      <a
+                        href={safeWebsite}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-sm font-semibold text-blue-600 hover:underline"
+                      >
+                        {rawWebsite.replace(/^https?:\/\//, '')}
+                      </a>
+                    );
+                  }
+                  return <span className="text-sm text-slate-500">{rawWebsite ? 'Invalid URL' : 'N/A'}</span>;
+                })()}
               </div>
             </div>
 
